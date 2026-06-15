@@ -1,1 +1,1 @@
-Table definition is Keboola Storage API feature that allows definition of strictly typed tables.
+Generates strictly-typed Storage table definitions from an input JSON specification.

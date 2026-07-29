@@ -141,10 +141,13 @@ class Component(ComponentBase):
 
     def _get_table_destination(self, sapi_definition: SapiTableDefinition):
         name = sapi_definition.name
-        split_dest = sapi_definition.destination_id.split('.')
+        destination_id = sapi_definition.destination_id
+        # the input definition files are not validated against a schema, so `destination_id` may be missing,
+        # empty or not a string at all - all of those used to fail as an opaque internal error
+        split_dest = destination_id.split('.') if isinstance(destination_id, str) else []
         if len(split_dest) < 2:
             raise UserException(
-                f'Invalid "destination_id" value "{sapi_definition.destination_id}" in the table definition '
+                f'Invalid "destination_id" value "{destination_id}" in the table definition '
                 f'"{sapi_definition.external_id}". Expected format is "stage.bucket" or "stage.bucket.table", '
                 f'e.g. "in.c-my-bucket" or "in.c-my-bucket.my_table". Please fix the definition on the input.')
         bucket = f'{split_dest[0]}.{split_dest[1]}'

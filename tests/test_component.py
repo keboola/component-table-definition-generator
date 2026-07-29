@@ -13,8 +13,10 @@ from component import Component
 from sapi_definition import Column, SapiTableDefinition
 
 
-def _build_definition(destination_id: str) -> SapiTableDefinition:
-    return SapiTableDefinition(external_id='some_table',
+def _build_definition(destination_id) -> SapiTableDefinition:
+    # `destination_id` is intentionally untyped: the input definition files are not schema-validated,
+    # so anything JSON can express may reach the component here.
+    return SapiTableDefinition(external_id='def_key',
                                name='some_table_def',
                                destination_id=destination_id,
                                columns=[Column(data_type='INT', order=1, name='id')])
@@ -54,15 +56,17 @@ class TestGetTableDestination(unittest.TestCase):
                 self.assertEqual(expected, result)
 
     def test_destination_id_without_bucket_raises_user_exception(self):
-        # Regression: these used to raise `IndexError: list index out of range`, which surfaced as an
-        # opaque internal error (exit code 2) instead of a message the user can act on.
-        for destination_id in ['my-bucket', 'in', '']:
+        # Regression: `my-bucket` / `in` / `''` used to raise `IndexError: list index out of range` and a
+        # missing or non-string value used to raise `AttributeError`. Both surfaced as an opaque internal
+        # error (exit code 2) instead of a message the user can act on.
+        for destination_id in ['my-bucket', 'in', '', None, 123]:
             with self.subTest(destination_id=destination_id):
                 with self.assertRaises(UserException) as ctx:
                     self.component._get_table_destination(_build_definition(destination_id))
                 self.assertIn('destination_id', str(ctx.exception))
                 self.assertIn('stage.bucket', str(ctx.exception))
-                self.assertIn('some_table', str(ctx.exception))
+                # the message must name the definition key the user edits in the input file
+                self.assertIn('def_key', str(ctx.exception))
 
 
 if __name__ == "__main__":

@@ -57,7 +57,7 @@ class TestGetTableDestination(unittest.TestCase):
 
     def test_destination_id_without_bucket_raises_user_exception(self):
         # Regression: `my-bucket` / `in` / `''` used to raise `IndexError: list index out of range` and a
-        # missing or non-string value used to raise `AttributeError`. Both surfaced as an opaque internal
+        # null or non-string value used to raise `AttributeError`. Both surfaced as an opaque internal
         # error (exit code 2) instead of a message the user can act on.
         for destination_id in ['my-bucket', 'in', '', None, 123]:
             with self.subTest(destination_id=destination_id):

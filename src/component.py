@@ -142,8 +142,8 @@ class Component(ComponentBase):
     def _get_table_destination(self, sapi_definition: SapiTableDefinition):
         name = sapi_definition.name
         destination_id = sapi_definition.destination_id
-        # the input definition files are not validated against a schema, so `destination_id` may be missing,
-        # empty or not a string at all - all of those used to fail as an opaque internal error
+        # the input definition files are not validated against a schema, so `destination_id` may be empty,
+        # null or not a string at all - all of those used to fail as an opaque internal error
         split_dest = destination_id.split('.') if isinstance(destination_id, str) else []
         if len(split_dest) < 2:
             raise UserException(

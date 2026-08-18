@@ -10,3 +10,7 @@ __pycache__/
 # kbc datafolder
 /data
 /venv
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/

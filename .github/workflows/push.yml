@@ -1,11 +1,5 @@
 name: Keboola Component Build & Deploy Pipeline
-on:
-  push:
-    branches:
-      - 'feature/*'
-      - 'bug/*'
-    tags:
-      - '*' # Skip the workflow on the main branch without tags
+on: [push]
 
 concurrency: ci-${{ github.ref }} # to avoid tag collisions in the ECR
 env:
@@ -115,22 +109,24 @@ jobs:
       - push_event_info
       - build
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Download artifact
-        uses: actions/download-artifact@v4
+      # Test image built independently from production - ruff + pytest run at container start via CMD
+      - name: Build test image
+        uses: docker/build-push-action@v5
         with:
-          name: ${{ env.KBC_DEVELOPERPORTAL_APP }}
-          path: /tmp
+          context: .
+          file: ./Dockerfile
+          target: test
+          tags: ${{ env.KBC_DEVELOPERPORTAL_APP }}-test:latest
+          load: true
 
-      - name: Load Image & Run Tests
-        run: |
-          docker load --input /tmp/${{ env.KBC_DEVELOPERPORTAL_APP }}.tar
-          docker image ls -a
-          docker run ${{ env.KBC_DEVELOPERPORTAL_APP }}:latest flake8 . --config=flake8.cfg
-          echo "Running unit-tests..."
-          docker run ${{ env.KBC_DEVELOPERPORTAL_APP }}:latest python -m unittest discover
+      - name: Run Tests
+        run: docker run ${{ env.KBC_DEVELOPERPORTAL_APP }}-test:latest
 
   tests-kbc:
     name: Run KBC Tests

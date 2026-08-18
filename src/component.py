@@ -13,10 +13,11 @@ from kbcstorage.tables import Tables
 from keboola.component.base import ComponentBase
 from keboola.component.dao import FileDefinition, TableMetadata
 from keboola.component.exceptions import UserException
+
 # configuration variables
 from requests import HTTPError
 
-from sapi_definition import load_definitions_from_dict, SapiTableDefinition
+from sapi_definition import SapiTableDefinition, load_definitions_from_dict
 
 KEY_STACK_URL = 'stack_url'
 KEY_API_TOKEN = '#api_token'
